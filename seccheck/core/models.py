@@ -24,7 +24,7 @@ class Finding:
     severity: Severity
     status: Status
     evidence: Dict[str, Any] = field(default_factory=dict) # field() used to set defaults ; use dict since evidence is mapped to a fact
-    remediation: List[str, Any] = field(default_factory=List) # field() used to set defaults ; use list since remediation is a list of steps
+    remediation: List[str] = field(default_factory=list) # field() used to set defaults ; use list since remediation is a list of steps
     rationale: str | None = None # rationale can either be None or str ; why this matters
     category: str | None = None # category can either be None or str ; where this lands
 
@@ -39,7 +39,7 @@ class ScanResult:
     
     host: str
     profile: str
-    findings: List[Finding] = field(default_factory=List)
+    findings: List[Finding] = field(default_factory=list)
 
     def summary(self) -> Dict[str, int]:
         tallies = {"PASS": 0, "FAIL": 0, "WARN": 0, "SKIP": 0}

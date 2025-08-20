@@ -2,13 +2,14 @@ from seccheck.core.models import Finding
 
 # _read_sshd_config(): intended to read {key:value} pairs from the config file
 def _read_sshd_config() -> dict[str, str]:
-    
-    # cfg = {str:str}
+
+    # cfg is a dictionary holding sshd_config file fields
     cfg: dict[str, str] = {}
 
     try: 
         with open ("/etc/ssh/sshd_config", "r") as f:
             for line in f: 
+
                 # strip leading or trailing whitespace
                 line = line.strip() 
 
@@ -16,11 +17,12 @@ def _read_sshd_config() -> dict[str, str]:
                 if not line or line.startswith("#"):
                     continue
                 
+                # create parts list that stores each part of the string; (field:value)
                 parts = line.split()
                 if len(parts) >= 2:
                     # "PasswordAuthentication yes" -> {"PasswordAuthentication": "yes"}
                     cfg[parts[0]] = parts[1]
-    
+
     except Exception:
         pass
 
@@ -28,10 +30,10 @@ def _read_sshd_config() -> dict[str, str]:
 
 def check_ssh_password_auth():
 
-    # cfg = {} with sshd config file configurations
+    # cfg is a dictionary holding sshd_config file fields
     cfg = _read_sshd_config()
 
-    # if the field is missing complete, set severity to HIGH and WARN the user
+    # if the field is missing completely, set severity to HIGH and WARN the user
     if not cfg:
         return Finding(
         id =        "SSH-001",
@@ -48,18 +50,18 @@ def check_ssh_password_auth():
         category =  "SSH",
         )
 
-    # using PasswordAuthentication as the key, capture its value
+    # using 'PasswordAuthentication' as the key, capture its value
     raw = cfg.get("PasswordAuthentication")
     
     # if key is not present at all, WARN and set status to HIGH
     if raw is None:
-        status = "WARN"
-        severity = "HIGH"
+        current = "WARN"
+        status = "HIGH"
 
     # if the key is present, but the value is missing, treat as unsafe and set status to HIGH
     elif str(raw).strip() == "": 
-        current = "empty"
-        status = "FAIL"
+        current = "missing"
+        status = "HIGH"
     
     # if they key is present and the value is 'no'
     else:
@@ -84,10 +86,10 @@ check_ssh_password_auth.RULE_ID = "SSH-001"
 
 def check_ssh_root_login():
 
-    # cfg = {} with sshd config file configurations
+    # cfg is a dictionary holding sshd_config file fields
     cfg = _read_sshd_config()
 
-    # if the field is missing complete, set severity to HIGH and WARN the user
+    # if the field is missing completely, set severity to HIGH and WARN the user
     if not cfg:
         return Finding(
             id =        "SSH-002",
@@ -104,11 +106,13 @@ def check_ssh_root_login():
             category =" SSH",
         )
 
-    # using PermitRootLogin as the key, return its value, set "no" as default return if empty
+    # using 'PermitRootLogin' as the key, capture its value
     raw = cfg.get("PermitRootLogin")
+
+    # if key is not present at all, WARN and set status to FAIL
     if raw is None:
         current = "missing" 
-        status = "FAIL" # prefer to fail on missing keys
+        status = "FAIL"
     else:
         current = str(raw).strip().lower()
         # ok values: 
@@ -138,11 +142,10 @@ check_ssh_root_login.RULE_ID = "SSH-002"
 def check_empty_pw_permitted():
 
 
-    # cfg = {} 
-    # will store the config file as {parameter(str) : value(str)} 
+    # cfg is a dictionary holding sshd_config file fields
     cfg = _read_sshd_config()
 
-    # if the field is missing complete, set severity to HIGH and WARN the user
+    # if the field is missing completely, set severity to HIGH and WARN the user
     if not cfg:
         return Finding(
             id =        "SSH-003",
@@ -283,6 +286,7 @@ def check_ssh_max_auth_tries():
     # if the key is present and the value is not the safe value (int), mark invalid & FAIL
     else:
         s = str(raw).strip()
+        # if the value is not a digit, invalid - FAIL
         if not s.isdigit():
             current, status = "invalid", "FAIL"
         
