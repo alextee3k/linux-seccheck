@@ -1,0 +1,38 @@
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Distribution / packaging
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# IDE/editor cruft
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs and coverage
+*.log
+.coverage
+htmlcov/
+.cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project-specific test data (keep your “good.conf” and “bad.conf” if you want, or ignore them)
+tests/sshd/*.conf
