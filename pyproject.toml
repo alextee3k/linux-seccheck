@@ -1,0 +1,28 @@
+[project]
+
+name = "seccheck"
+version = "0.1.0"
+description = "Configuration Compliance Checker w/ Python"
+readme = "README.md"
+requires-python = ">=3.10"
+
+# Libraries: 
+# - typer: clean CLI
+# - rich: pretty tables/logs in terminal
+# - pyyaml: load rule profiles in YAML
+# - jinja2: render HTML report later
+
+dependencies = [
+  "typer>=0.12.3",
+  "rich>=13.7.1",
+  "pyyaml>=6.0.2",
+  "jinja2>=3.1.4",
+]
+
+[project.scripts]
+seccheck = "seccheck.cli:app"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
